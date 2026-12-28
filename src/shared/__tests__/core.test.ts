@@ -3,6 +3,7 @@ import { isValidGrade, compareGrades, maxGrade, shiftGrade } from '../gradeUtils
 import { t } from '../i18n';
 import { createClimbRepository, createProfileRepository } from '../repositories';
 import type { Climb } from '../types';
+import { validateClimbInput, sortClimbs, mapsSearchUrl } from '../../climbs/climbsService';
 
 function fakeStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map<string, string>(Object.entries(initial));
@@ -97,5 +98,47 @@ describe('repositories', () => {
     expect(p.gradeSystem).toBe('v');
     expect(p.language).toBe('zh-TW');
     expect(p.style).toBeNull();
+  });
+});
+
+describe('climbsService', () => {
+  const base = {
+    routeName: 'R',
+    gradeSystem: 'v' as const,
+    grade: 'V3',
+    date: '2025-01-01',
+    location: 'gym',
+    result: 'sent' as const,
+    notes: '',
+  };
+  const mk = (id: string, date: string, createdAt: number): Climb => ({
+    ...base,
+    id,
+    date,
+    createdAt,
+  });
+
+  it('validateClimbInput required', () => {
+    expect(validateClimbInput({ ...base, routeName: '  ' })).toBe('required');
+    expect(validateClimbInput({ ...base, date: '' })).toBe('required');
+  });
+
+  it('validateClimbInput invalidGrade', () => {
+    expect(validateClimbInput({ ...base, grade: '5.10a' })).toBe('invalidGrade');
+  });
+
+  it('validateClimbInput null', () => {
+    expect(validateClimbInput(base)).toBeNull();
+  });
+
+  it('sortClimbs 日期降冪', () => {
+    const list = [mk('a', '2025-01-01', 1), mk('b', '2025-03-01', 1), mk('c', '2025-02-01', 1)];
+    expect(sortClimbs(list).map((c) => c.id)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('mapsSearchUrl 編碼', () => {
+    expect(mapsSearchUrl('A B&C')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=A%20B%26C',
+    );
   });
 });
