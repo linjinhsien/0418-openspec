@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { isValidGrade, compareGrades, maxGrade, shiftGrade } from '../gradeUtils';
 import { t } from '../i18n';
 import { createClimbRepository, createProfileRepository } from '../repositories';
-import type { Climb } from '../types';
+import type { Climb, Profile } from '../types';
+import { validateProfile, normalizeProfile } from '../../profile/profileService';
 import { validateClimbInput, sortClimbs, mapsSearchUrl } from '../../climbs/climbsService';
 
 function fakeStorage(initial: Record<string, string> = {}): Storage {
@@ -140,5 +141,23 @@ describe('climbsService', () => {
     expect(mapsSearchUrl('A B&C')).toBe(
       'https://www.google.com/maps/search/?api=1&query=A%20B%26C',
     );
+  });
+});
+
+describe('profileService', () => {
+  const p = { displayName: 'x', gradeSystem: 'v', style: null, language: 'zh-TW' } as Profile;
+
+  it('validateProfile 空白與 31 字元回 invalidDisplayName', () => {
+    expect(validateProfile({ ...p, displayName: '   ' })).toBe('invalidDisplayName');
+    expect(validateProfile({ ...p, displayName: 'a'.repeat(31) })).toBe('invalidDisplayName');
+  });
+
+  it('validateProfile 合法回 null', () => {
+    expect(validateProfile({ ...p, displayName: '小岩' })).toBeNull();
+    expect(validateProfile({ ...p, displayName: 'a'.repeat(30) })).toBeNull();
+  });
+
+  it('normalizeProfile trim 顯示名稱', () => {
+    expect(normalizeProfile({ ...p, displayName: '  小岩  ' }).displayName).toBe('小岩');
   });
 });

@@ -18,4 +18,15 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: '新增紀錄' }));
     expect(screen.getByText('Test Route')).toBeInTheDocument();
   });
+
+  it('個人檔案儲存後介面切換為英文並顯示名稱', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: '個人檔案' }));
+    fireEvent.change(screen.getByLabelText('顯示名稱'), { target: { value: '小岩' } });
+    fireEvent.change(screen.getByLabelText('語言'), { target: { value: 'en' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+    expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Climbing Log' })).toBeInTheDocument();
+    expect(screen.getByDisplayValue('小岩')).toBeInTheDocument();
+  });
 });
