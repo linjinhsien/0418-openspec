@@ -7,6 +7,10 @@
 ## 目錄
 
 - `src/shared`：共用程式碼（UI 元件、工具、i18n 等）
+- `src/climbs`：攀爬記錄功能
+- `src/profile`：個人資料功能
+- `src/dashboard`：進度儀表板功能
+- `src/suggestions`：路線建議功能
 - `openspec`：規格與 change（`openspec/specs/`、`openspec/changes/`）
 
 ## 架構規則

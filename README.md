@@ -2,7 +2,7 @@
 
 攀岩夥伴是給攀岩者使用的網頁小工具，規劃功能包含記錄攀爬、管理個人資料、查看進度儀表板與取得路線建議。
 
-> 目前狀態：僅完成第 1 輪（`bootstrap-app-shell`）的應用骨架，其餘功能尚未實作。
+> 目前狀態：五輪 OpenSpec change 已依序完成。
 
 ## 開發順序（五輪 OpenSpec change）
 
@@ -13,6 +13,17 @@
 3. `add-climber-profile`
 4. `add-progress-dashboard`
 5. `add-route-suggestions`
+
+## 功能
+
+- 攀爬記錄：新增、列出、刪除攀爬，難度經 `gradeUtils` 驗證。
+- 個人資料：顯示名稱、難度系統、風格，支援 zh-TW / en。
+- 進度儀表板：總數、成功率、最高難度、每月趨勢。
+- 路線建議：依個人資料與記錄產生建議。
+
+## 規格
+
+`openspec/specs/` 內有四份 spec：`climb-logging`、`climber-profile`、`progress-dashboard`、`route-suggestions`（bootstrap-app-shell 為純骨架，無 capability）。
 
 ## 開發指令
 

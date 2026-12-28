@@ -196,3 +196,25 @@ describe('computeStats', () => {
     expect(s.monthly[1].highestV).toBeNull();
   });
 });
+
+import { getSuggestions } from '../../suggestions/suggestionsService';
+
+describe('getSuggestions', () => {
+  it('returns 3 same-style suggestions', async () => {
+    const list = await getSuggestions({ gradeSystem: 'v', maxGrade: 'V4', style: 'bouldering' });
+    expect(list).toHaveLength(3);
+    expect(list.map((x) => x.grade)).toEqual(['V3', 'V4', 'V5']);
+    expect(list.every((x) => x.style === 'bouldering')).toBe(true);
+  });
+  it('falls back when provider throws', async () => {
+    const bad = { suggest: async () => { throw new Error('boom'); } };
+    const list = await getSuggestions({ gradeSystem: 'yds', maxGrade: '5.10a', style: 'sport' }, bad);
+    expect(list).toHaveLength(3);
+    expect(list.every((x) => x.grade.startsWith('5.'))).toBe(true);
+  });
+  it('boundary grade still yields 3 valid suggestions', async () => {
+    const list = await getSuggestions({ gradeSystem: 'v', maxGrade: 'V0', style: 'trad' });
+    expect(list).toHaveLength(3);
+    expect(list.every((x) => isValidGrade('v', x.grade))).toBe(true);
+  });
+});

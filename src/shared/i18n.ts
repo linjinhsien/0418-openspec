@@ -41,6 +41,10 @@ const zhTW = {
   emptyDashboard: '目前沒有資料可顯示',
   noData: '無資料',
   goAddClimb: '前往新增紀錄',
+  tabSuggestions: '路線建議',
+  maxGrade: '最高完攀難度',
+  getSuggestions: '取得建議',
+  suggestionReason: '建議挑戰 {grade} 的{style}路線，以穩定提升實力。',
 } as const;
 
 export type MessageKey = keyof typeof zhTW;
@@ -86,6 +90,10 @@ const en: Record<MessageKey, string> = {
   emptyDashboard: 'No data to display yet',
   noData: 'No data',
   goAddClimb: 'Add a climb',
+  tabSuggestions: 'Suggestions',
+  maxGrade: 'Highest sent grade',
+  getSuggestions: 'Get suggestions',
+  suggestionReason: 'Try a {grade} {style} route to keep progressing steadily.',
 };
 
 const messages: Record<string, Record<MessageKey, string>> = {

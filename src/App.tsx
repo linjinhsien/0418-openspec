@@ -6,8 +6,9 @@ import { t } from './shared/i18n';
 import { validateProfile, normalizeProfile } from './profile/profileService';
 import { validateClimbInput, sortClimbs, mapsSearchUrl, createClimb } from './climbs/climbsService';
 import { computeStats } from './dashboard/stats';
+import { getSuggestions, type Suggestion } from './suggestions/suggestionsService';
 
-type Tab = 'climbs' | 'dashboard' | 'profile';
+type Tab = 'climbs' | 'dashboard' | 'suggestions' | 'profile';
 const STYLES: ClimbStyle[] = ['bouldering', 'sport', 'trad'];
 
 export default function App() {
@@ -31,6 +32,9 @@ export default function App() {
   });
   const sorted = useMemo(() => sortClimbs(climbs), [climbs]);
   const stats = useMemo(() => computeStats(climbs), [climbs]);
+  const [maxGrade, setMaxGrade] = useState(gradesFor(profile.gradeSystem)[0]);
+  const [style, setStyle] = useState<ClimbStyle>(profile.style ?? 'bouldering');
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   const persist = (next: Climb[]) => {
     climbRepository.saveAll(next);
@@ -69,6 +73,8 @@ export default function App() {
     setDraft(next);
     setProfileError(false);
     setSaved(true);
+    setMaxGrade(gradesFor(next.gradeSystem)[0]);
+    if (next.style) setStyle(next.style);
   };
 
   return (
@@ -81,6 +87,9 @@ export default function App() {
         </button>
         <button type="button" className={tab === 'dashboard' ? 'tab active' : 'tab'} onClick={() => setTab('dashboard')}>
           {t(lang, 'tabDashboard')}
+        </button>
+        <button type="button" className={tab === 'suggestions' ? 'tab active' : 'tab'} onClick={() => setTab('suggestions')}>
+          {t(lang, 'tabSuggestions')}
         </button>
         <button type="button" className={tab === 'profile' ? 'tab active' : 'tab'} onClick={() => setTab('profile')}>
           {t(lang, 'tabProfile')}
@@ -113,6 +122,44 @@ export default function App() {
               </ul>
             </>
           )}
+        </section>
+      )}
+
+      {tab === 'suggestions' && (
+        <section>
+          <div className="form">
+            <label className="field">
+              {t(lang, 'maxGrade')}
+              <select value={maxGrade} onChange={(e) => setMaxGrade(e.target.value)}>
+                {gradesFor(profile.gradeSystem).map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              {t(lang, 'style')}
+              <select value={style} onChange={(e) => setStyle(e.target.value as ClimbStyle)}>
+                {STYLES.map((st) => (
+                  <option key={st} value={st}>{t(lang, st)}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={async () =>
+                setSuggestions(await getSuggestions({ gradeSystem: profile.gradeSystem, maxGrade, style }))
+              }
+            >
+              {t(lang, 'getSuggestions')}
+            </button>
+          </div>
+          <ul className="list">
+            {suggestions.map((sg, i) => (
+              <li key={i}>
+                {sg.grade} — {t(lang, 'suggestionReason').replace('{grade}', sg.grade).replace('{style}', t(lang, sg.style))}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
