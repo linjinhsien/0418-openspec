@@ -29,4 +29,9 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Climbing Log' })).toBeInTheDocument();
     expect(screen.getByDisplayValue('小岩')).toBeInTheDocument();
   });
+  it('dashboard empty state', () => {
+    render(<App />);
+    fireEvent.click(screen.getByText('儀表板'));
+    expect(screen.getByText(/目前沒有資料可顯示/)).toBeTruthy();
+  });
 });

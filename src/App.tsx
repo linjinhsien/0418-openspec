@@ -5,8 +5,9 @@ import { climbRepository, profileRepository, storageAvailable } from './shared/r
 import { t } from './shared/i18n';
 import { validateProfile, normalizeProfile } from './profile/profileService';
 import { validateClimbInput, sortClimbs, mapsSearchUrl, createClimb } from './climbs/climbsService';
+import { computeStats } from './dashboard/stats';
 
-type Tab = 'climbs' | 'profile';
+type Tab = 'climbs' | 'dashboard' | 'profile';
 const STYLES: ClimbStyle[] = ['bouldering', 'sport', 'trad'];
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
     notes: '',
   });
   const sorted = useMemo(() => sortClimbs(climbs), [climbs]);
+  const stats = useMemo(() => computeStats(climbs), [climbs]);
 
   const persist = (next: Climb[]) => {
     climbRepository.saveAll(next);
@@ -72,15 +74,47 @@ export default function App() {
   return (
     <main className="app">
       <h1>{t(lang, 'appTitle')}</h1>
+      {profile.displayName && <p>{profile.displayName}</p>}
       <nav className="tabs">
         <button type="button" className={tab === 'climbs' ? 'tab active' : 'tab'} onClick={() => setTab('climbs')}>
           {t(lang, 'tabClimbs')}
+        </button>
+        <button type="button" className={tab === 'dashboard' ? 'tab active' : 'tab'} onClick={() => setTab('dashboard')}>
+          {t(lang, 'tabDashboard')}
         </button>
         <button type="button" className={tab === 'profile' ? 'tab active' : 'tab'} onClick={() => setTab('profile')}>
           {t(lang, 'tabProfile')}
         </button>
       </nav>
       {!storageOk && <p className="errors" role="alert">{t(lang, 'storageUnavailable')}</p>}
+
+      {tab === 'dashboard' && (
+        <section>
+          {climbs.length === 0 ? (
+            <>
+              <p>{t(lang, 'emptyDashboard')}</p>
+              <button type="button" onClick={() => setTab('climbs')}>{t(lang, 'goAddClimb')}</button>
+            </>
+          ) : (
+            <>
+              <p>{t(lang, 'totalClimbs')}: {stats.total}</p>
+              <p>{t(lang, 'successRate')}: {stats.successRate}%</p>
+              <p>{t(lang, 'highestGrade')} (V): {stats.highestBySystem.v ?? t(lang, 'noData')}</p>
+              <p>{t(lang, 'highestGrade')} (YDS): {stats.highestBySystem.yds ?? t(lang, 'noData')}</p>
+              <h2>{t(lang, 'monthlyTrend')}</h2>
+              <ul className="list">
+                {stats.monthly.map((m) => (
+                  <li key={m.month}>
+                    {m.month}: {m.sent}/{m.total}
+                    {m.highestV && <> · V {m.highestV}</>}
+                    {m.highestYds && <> · YDS {m.highestYds}</>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       {tab === 'profile' && (
         <section>

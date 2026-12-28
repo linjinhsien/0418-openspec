@@ -161,3 +161,38 @@ describe('profileService', () => {
     expect(normalizeProfile({ ...p, displayName: '  小岩  ' }).displayName).toBe('小岩');
   });
 });
+
+import { computeStats } from '../../dashboard/stats';
+
+describe('computeStats', () => {
+  const mk = (o: Partial<Climb>): Climb => ({
+    id: 'x', routeName: 'R', gradeSystem: 'v', grade: 'V3', date: '2026-01-01',
+    location: '', result: 'sent', notes: '', createdAt: 1, ...o,
+  });
+  it('empty', () => {
+    const s = computeStats([]);
+    expect(s.total).toBe(0);
+    expect(s.successRate).toBe(0);
+    expect(s.highestBySystem).toEqual({ v: null, yds: null });
+    expect(s.monthly).toEqual([]);
+  });
+  it('sent only, per system, rounded rate', () => {
+    const s = computeStats([
+      mk({ id: '1', grade: 'V5' }),
+      mk({ id: '2', grade: 'V8', result: 'attempt' }),
+      mk({ id: '3', gradeSystem: 'yds', grade: '5.10a', result: 'attempt' }),
+    ]);
+    expect(s.successRate).toBe(33);
+    expect(s.highestBySystem.v).toBe('V5');
+    expect(s.highestBySystem.yds).toBeNull();
+  });
+  it('monthly chronological, attempt-only month has no grade', () => {
+    const s = computeStats([
+      mk({ id: '1', date: '2026-03-01', grade: 'V4' }),
+      mk({ id: '2', date: '2026-01-01', grade: 'V2' }),
+      mk({ id: '3', date: '2026-02-01', grade: 'V6', result: 'attempt' }),
+    ]);
+    expect(s.monthly.map((m) => m.month)).toEqual(['2026-01', '2026-02', '2026-03']);
+    expect(s.monthly[1].highestV).toBeNull();
+  });
+});

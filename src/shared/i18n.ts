@@ -33,6 +33,14 @@ const zhTW = {
   trad: '傳統攀登',
   invalidDisplayName: '顯示名稱須為 1 至 30 個字元',
   styleUnset: '未設定',
+  tabDashboard: '儀表板',
+  totalClimbs: '總攀登次數',
+  successRate: '完攀率',
+  highestGrade: '最高難度',
+  monthlyTrend: '每月趨勢',
+  emptyDashboard: '目前沒有資料可顯示',
+  noData: '無資料',
+  goAddClimb: '前往新增紀錄',
 } as const;
 
 export type MessageKey = keyof typeof zhTW;
@@ -70,6 +78,14 @@ const en: Record<MessageKey, string> = {
   trad: 'Trad',
   invalidDisplayName: 'Display name must be 1-30 characters',
   styleUnset: 'Not set',
+  tabDashboard: 'Dashboard',
+  totalClimbs: 'Total climbs',
+  successRate: 'Success rate',
+  highestGrade: 'Highest grade',
+  monthlyTrend: 'Monthly trend',
+  emptyDashboard: 'No data to display yet',
+  noData: 'No data',
+  goAddClimb: 'Add a climb',
 };
 
 const messages: Record<string, Record<MessageKey, string>> = {
